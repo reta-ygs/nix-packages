@@ -8,11 +8,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "gencode";
-  version = "1.19.5-gencode.2";
+  version = "1.19.6-gencode.1";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@genspark/gencode-linux-x64-baseline/-/gencode-linux-x64-baseline-${finalAttrs.version}.tgz";
-    hash = "sha512-O9ScTJlkUYQR05T0mxwOojH+IUoWdmhZCnAf3fwWa7RPqiG0ur6O+z/hMncvZj/QHNpiXdbKX+zbV/9yoPVPNw==";
+    hash = "sha512-8ArHKYuTPokAUULeauZ2kE68W+MIDCHSHkOrGCzQQvZK1sKN0ClZ0aFyrqS01ap4LupFhbvQm8E8ziBY+d2KuA==";
   };
 
   nativeBuildInputs = [ autoPatchelfHook ];
