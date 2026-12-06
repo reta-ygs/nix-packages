@@ -38,7 +38,7 @@ For `awscli2-macos`, Linux CI checks the pinned archive hash, extracts the insta
 Genspark CLI updates also regenerate its npm lockfile and Nix dependency hash without running npm install scripts.
 The repository requires **Package checks** against the current `main` before merge; a failed update does not affect consumers until a new revision is merged and selected in their lockfile.
 Package update PRs are merged manually.
-The update workflow explicitly dispatches **Checks** on its branch because pushes made with `GITHUB_TOKEN` do not trigger push workflows.
+The update workflow explicitly dispatches **Checks** on its branch because pushes and pull requests made with `GITHUB_TOKEN` do not trigger `push` or `pull_request` workflows.
 Maintainers can rerun **Checks** on an update branch if its check run is missing.
 If `main` has advanced, first update the branch with the latest `main`, then run **Checks** on the new head; rerunning checks on a stale head is not sufficient.
 
@@ -61,8 +61,8 @@ This is a public, maintainer-operated repository, not an open contribution proje
 Pull request creation is restricted to collaborators, and Issues, Discussions, Wiki, and Projects are disabled.
 Public read access and forks remain available.
 
-**Checks** runs only on branch pushes within this repository or authorized manual/API dispatches, including trusted update automation, not on pull request events.
-Opening or updating a fork pull request does not trigger CI in this repository.
+**Checks** runs on `pull_request` events, pushes to `main`, and authorized manual/API dispatches (`workflow_dispatch`), with read-only `contents: read` permissions.
+Fork pull requests from outside contributors remain gated by the repository's pull request creation policy and GitHub's external-contributor approval policy.
 Third-party Actions must be pinned to full commit SHAs.
 The `main` branch protection applies to administrators, requires up-to-date **Package checks**, and forbids force pushes and branch deletion.
 
@@ -78,4 +78,4 @@ Upstream checksums establish artifact integrity, not that an upstream release is
 
 A collaborators-only interaction limit is also applied as a temporary additional restriction.
 GitHub limits its duration to six months; it expires unless renewed.
-The PR creation policy and the absence of pull request CI triggers do not depend on that temporary limit.
+The PR creation policy and external-contributor workflow approval policy do not depend on that temporary limit.
