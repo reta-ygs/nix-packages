@@ -30,6 +30,7 @@
         {
           genspark-cli = pkgs.callPackage ./nix/pkgs/genspark-cli.nix { };
           genteam-computer = pkgs.callPackage ./nix/pkgs/genteam-computer.nix { };
+          pi-coding-agent = pkgs.callPackage ./nix/pkgs/pi-coding-agent.nix { };
         }
         // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
           awscli2-macos = pkgs.callPackage ./nix/pkgs/awscli2-macos.nix { };
