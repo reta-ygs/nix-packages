@@ -7,11 +7,11 @@
   versionCheckHook,
 }:
 let
-  version = "0.78.0";
+  version = "1.1.0";
   hashes = {
-    x86_64-linux = "sha256-a7rrYWcYczTU+/ic/nvaRY+z+lOR2Egr68lQlVBg6KI=";
-    aarch64-linux = "sha256-MMp8J0zxPE5I4+VhXcs3Ey3N9CufNA82044KXWNNdcg=";
-    aarch64-darwin = "sha256-jKQ21Y8cLMqzNJBuDN6krRsQsqya4bilcDueB1sDlcY=";
+    x86_64-linux = "sha256-G0V4QBT/5Sc4dFBzKbqpCPN+x0pmou3CUROG/s+WswY=";
+    aarch64-linux = "sha256-caZYWImJDLPMe5ZjU/tV0ENK6+n9mzcufugTQDoAUpk=";
+    aarch64-darwin = "sha256-GzUXPrAHxwX/c/rmbRkHTJHWyrUsQpUZDvRNL0+eF+s=";
   };
   system = stdenvNoCC.hostPlatform.system;
   target =
