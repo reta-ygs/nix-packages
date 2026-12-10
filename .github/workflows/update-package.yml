@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    runs-on: ${{ contains(fromJSON('["awscli2-macos", "genspark-cli", "genteam-computer", "herdr-core"]'), inputs.package) && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    runs-on: ${{ contains(fromJSON('["awscli2-macos", "genspark-cli", "genteam-computer", "herdr-core", "pi-coding-agent"]'), inputs.package) && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 35
     outputs:
       version: ${{ steps.update.outputs.version }}
@@ -37,7 +37,7 @@ jobs:
           BASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           case "$PACKAGE" in
-            antigravity-cli|awscli2-macos|gencode|genspark-cli|genteam-computer|herdr-core|orca-server|supabase-cli) ;;
+            antigravity-cli|awscli2-macos|gencode|genspark-cli|genteam-computer|herdr-core|orca-server|pi-coding-agent|supabase-cli) ;;
             *) exit 1 ;;
           esac
           open=$(gh pr list --state open --base "$BASE_BRANCH" --limit 100 \
@@ -48,9 +48,9 @@ jobs:
             echo "An update PR for $PACKAGE is already open."
             exit 0
           fi
-          if [ "$PACKAGE" = genspark-cli ]; then
+          if [ "$PACKAGE" = genspark-cli ] || [ "$PACKAGE" = pi-coding-agent ]; then
             result=$(nix shell --inputs-from . nixpkgs#nodejs nixpkgs#prefetch-npm-deps \
-              -c bash scripts/update-genspark-cli)
+              -c bash "scripts/update-$PACKAGE")
           else
             result=$(bash "scripts/update-$PACKAGE")
           fi
@@ -105,15 +105,15 @@ jobs:
           BASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           case "$PACKAGE" in
-            antigravity-cli|awscli2-macos|gencode|genspark-cli|genteam-computer|herdr-core|orca-server|supabase-cli) ;;
+            antigravity-cli|awscli2-macos|gencode|genspark-cli|genteam-computer|herdr-core|orca-server|pi-coding-agent|supabase-cli) ;;
             *) exit 1 ;;
           esac
           [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+(-gencode\.[0-9]+)?$ ]]
           recipe="nix/pkgs/$PACKAGE.nix"
           git apply --index "$RUNNER_TEMP/candidate/update.patch"
           expected=$(printf 'M\t%s\n' "$recipe")
-          if [ "$PACKAGE" = genspark-cli ]; then
-            expected=$(printf 'M\tnix/pkgs/genspark-cli-package-lock.json\n%s\n' "$expected")
+          if [ "$PACKAGE" = genspark-cli ] || [ "$PACKAGE" = pi-coding-agent ]; then
+            expected=$(printf 'M\tnix/pkgs/%s-package-lock.json\n%s\n' "$PACKAGE" "$expected")
           fi
           [ "$(git diff --cached --name-status --no-renames)" = "$expected" ]
           [ -z "$(git diff --cached --summary)" ]
