@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+PACKAGE=${1:-"$ROOT/nix/pkgs/linear-local-coding-worker.nix"}
+VERSION_PATTERN='^[1-9][0-9]*\.[1-9][0-9]*-[0-9a-f]{40}$'
+RELEASE_BASE='https://releases.linear.app/local-coding-worker'
+RELEASE_KEY_ID='projects/linear-1/locations/us-east1/keyRings/code-signing-keyring/cryptoKeys/local-coding-worker-manifests/cryptoKeyVersions/1'
+RELEASE_PUBLIC_KEY='-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4fvAn5V7ZHGyB0r5c02/sjpKbw4I
+Re8l8JyN0pab0DGWsfNiiIZKNKj6EEdycOXjKw1xTV6flZ3Ix0gDfKb4Tg==
+-----END PUBLIC KEY-----'
+systems=(x86_64-linux aarch64-linux)
+targets=(linux-x64 linux-arm64)
+
+fail() {
+  printf '%s\n' "$*" >&2
+  exit 1
+}
+
+work_dir=$(mktemp -d)
+tmp=''
+cleanup() {
+  rm -rf "$work_dir"
+  [ -z "$tmp" ] || rm -f "$tmp"
+}
+trap cleanup EXIT
+
+current=$(sed -nE 's/^  version = "([^"]+)";$/\1/p' "$PACKAGE")
+[[ $current =~ $VERSION_PATTERN ]] || fail "unexpected current version: $current"
+for system in "${systems[@]}"; do
+  hash=$(sed -nE "s/^    $system = \"([^\"]+)\";$/\\1/p" "$PACKAGE")
+  [[ $hash =~ ^sha256-[A-Za-z0-9+/]{43}=$ ]] || fail "missing or invalid package hash: $system"
+done
+
+envelope=$(curl -fsSL --retry 3 "$RELEASE_BASE/channels/prod.json")
+jq -e --arg key_id "$RELEASE_KEY_ID" '
+  type == "object"
+  and (keys | sort) == ["keyId", "payload", "signature"]
+  and .keyId == $key_id
+  and (.payload | type == "string" and test("^[A-Za-z0-9+/]+=*$"))
+  and (.signature | type == "string" and test("^[A-Za-z0-9+/]+=*$"))
+' <<<"$envelope" >/dev/null || fail 'invalid signed release envelope'
+
+jq -er '.payload' <<<"$envelope" | base64 -d >"$work_dir/manifest.json" || fail 'invalid manifest payload'
+jq -er '.signature' <<<"$envelope" | base64 -d >"$work_dir/manifest.sig" || fail 'invalid manifest signature'
+printf '%s\n' "$RELEASE_PUBLIC_KEY" >"$work_dir/release-key.pem"
+openssl dgst -sha256 -verify "$work_dir/release-key.pem" -signature "$work_dir/manifest.sig" "$work_dir/manifest.json" >/dev/null 2>&1 \
+  || fail 'manifest signature verification failed'
+
+manifest=$(cat "$work_dir/manifest.json")
+jq -e '
+  type == "object"
+  and .schemaVersion == 1
+  and .channel == "prod"
+  and (.release | type == "object" and .schemaVersion == 1)
+' <<<"$manifest" >/dev/null || fail 'invalid release manifest'
+
+version=$(jq -er '.release.buildId | select(type == "string")' <<<"$manifest") || fail 'invalid buildId'
+[[ $version =~ $VERSION_PATTERN ]] || fail "unexpected buildId: $version"
+jq -e --arg version "$version" '.release.buildId == $version' <<<"$manifest" >/dev/null || fail 'invalid buildId whitespace'
+
+current_num=${current%%-*}
+new_num=${version%%-*}
+newest_num=$(printf '%s\n%s\n' "$current_num" "$new_num" | sort -V | tail -n 1)
+if [ "$current" = "$version" ] || { [ "$newest_num" = "$current_num" ] && [ "$current_num" != "$new_num" ]; }; then
+  jq -nc --arg version "$current" '{update: false, version: $version}'
+  exit 0
+fi
+
+urls=()
+digests=()
+for target in "${targets[@]}"; do
+  file="linear-local-coding-worker-$target.tar.gz"
+  url="$RELEASE_BASE/releases/$version/$file"
+  digest=$(jq -er --arg target "$target" --arg file "$file" '
+    [.release.artifacts[] | select(.platform == $target)]
+    | select(length == 1)
+    | .[0]
+    | select(.path == $file)
+    | .sha256 | select(type == "string" and length == 64 and test("^[0-9a-f]{64}$"))
+  ' <<<"$manifest") || fail "invalid release asset: $target"
+  urls+=("$url")
+  digests+=("$digest")
+done
+
+hashes=()
+for i in "${!targets[@]}"; do
+  expected=$(nix hash convert --hash-algo sha256 --to sri "${digests[$i]}")
+  actual=$(nix store prefetch-file --json --hash-type sha256 "${urls[$i]}" | jq -er '.hash | select(type == "string")')
+  [[ $actual =~ ^sha256-[A-Za-z0-9+/]{43}=$ ]] || fail "invalid downloaded hash: ${targets[$i]}"
+  [ "$actual" = "$expected" ] || fail "checksum mismatch: ${targets[$i]}"
+  hashes+=("$actual")
+done
+
+replacements=(-e "s|^  version = \"[^\"]+\";$|  version = \"$version\";|")
+for i in "${!systems[@]}"; do
+  replacements+=(-e "s|^    ${systems[$i]} = \"[^\"]+\";$|    ${systems[$i]} = \"${hashes[$i]}\";|")
+done
+tmp=$(mktemp "$PACKAGE.XXXXXX")
+sed -E "${replacements[@]}" "$PACKAGE" >"$tmp"
+chmod 644 "$tmp"
+mv "$tmp" "$PACKAGE"
+tmp=''
+jq -nc --arg version "$version" '{update: true, version: $version}'
