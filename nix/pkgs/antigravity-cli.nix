@@ -8,12 +8,12 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "antigravity-cli";
-  version = "1.5.26";
-  passthru.buildId = "5842117080252416";
+  version = "1.5.27";
+  passthru.buildId = "6126849739325440";
 
   src = fetchurl {
     url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/${finalAttrs.version}-${finalAttrs.passthru.buildId}/linux-x64/cli_linux_x64.tar.gz";
-    hash = "sha512-Mp5gdYJrEwR3FAzFPRnFHckjNtQXKDkC0zQUoL704/vJxQTJPYwxdO1eJEnZN47f/vuurKDAocQKSy+3T7f+gQ==";
+    hash = "sha512-EOS2gcOI4CDVbyXgfBg41d7iojpXss02vDVMAqWNIStsvDsLfnE8is1pesHnQxervWCu67Y1GuIcOhWMfs74vg==";
   };
 
   sourceRoot = ".";
