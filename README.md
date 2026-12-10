@@ -12,6 +12,7 @@ This repository publishes Nix definitions, not binaries.
 | `genteam-computer` | Linux x86_64/aarch64 and macOS aarch64 | GenTeam Computer release manifest |
 | `herdr-core` | Linux x86_64 and aarch64 | herdr-core release manifest |
 | `orca-server` | Linux x86_64 | Orca GitHub releases (`stablyai/orca`) |
+| `pi-coding-agent` | Linux x86_64/aarch64 and macOS aarch64 | npm `@earendil-works/pi-coding-agent` |
 | `supabase-cli` | Linux x86_64 | Supabase CLI GitHub releases |
 
 ```sh
@@ -35,7 +36,7 @@ Update the `nix-packages` flake lock entry with `nix flake update nix-packages` 
 The **Update packages** workflow checks each upstream daily and can also be run for a single package.
 For Linux packages, the workflow verifies the new download and runs a native build and install checks before opening a PR.
 For `awscli2-macos`, Linux CI checks the pinned archive hash, extracts the installer without executing it, checks for arm64 executables, and inspects the bundled `GetScopedCredentials` command model.
-Genspark CLI updates also regenerate its npm lockfile and Nix dependency hash without running npm install scripts.
+Genspark CLI and Pi (`pi-coding-agent`) updates also regenerate their npm lockfile and Nix dependency hash without running npm install scripts.
 The repository requires **Package checks** against the current `main` before merge; a failed update does not affect consumers until a new revision is merged and selected in their lockfile.
 Package update PRs are merged manually.
 The update workflow explicitly dispatches **Checks** on its branch because pushes and pull requests made with `GITHUB_TOKEN` do not trigger `push` or `pull_request` workflows.
