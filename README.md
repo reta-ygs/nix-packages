@@ -11,6 +11,7 @@ This repository publishes Nix definitions, not binaries.
 | `genspark-cli` | Linux x86_64/aarch64 and macOS aarch64 | npm `@genspark/cli` |
 | `genteam-computer` | Linux x86_64/aarch64 and macOS aarch64 | GenTeam Computer release manifest |
 | `herdr-core` | Linux x86_64 and aarch64 | herdr-core release manifest |
+| `linear-local-coding-worker` | Linux x86_64 and aarch64 | Linear signed `prod` channel manifest |
 | `orca-server` | Linux x86_64 | Orca GitHub releases (`stablyai/orca`) |
 | `pi-coding-agent` | Linux x86_64/aarch64 and macOS aarch64 | npm `@earendil-works/pi-coding-agent` |
 | `supabase-cli` | Linux x86_64 | Supabase CLI GitHub releases |
