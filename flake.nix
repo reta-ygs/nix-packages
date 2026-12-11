@@ -24,6 +24,7 @@
                 "antigravity-cli"
                 "gencode"
                 "genteam-computer"
+                "linear-local-coding-worker"
               ];
           };
         in
@@ -37,6 +38,7 @@
         }
         // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
           herdr-core = pkgs.callPackage ./nix/pkgs/herdr-core.nix { };
+          linear-local-coding-worker = pkgs.callPackage ./nix/pkgs/linear-local-coding-worker.nix { };
         }
         // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
           antigravity-cli = pkgs.callPackage ./nix/pkgs/antigravity-cli.nix { };
