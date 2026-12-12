@@ -37,6 +37,7 @@
           awscli2-macos = pkgs.callPackage ./nix/pkgs/awscli2-macos.nix { };
         }
         // nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+          codex = pkgs.callPackage ./nix/pkgs/codex.nix { };
           herdr-core = pkgs.callPackage ./nix/pkgs/herdr-core.nix { };
           linear-local-coding-worker = pkgs.callPackage ./nix/pkgs/linear-local-coding-worker.nix { };
         }
