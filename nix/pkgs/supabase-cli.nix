@@ -8,11 +8,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "supabase-cli";
-  version = "3.5.0";
+  version = "3.6.0";
 
   src = fetchurl {
     url = "https://github.com/supabase/cli/releases/download/v${finalAttrs.version}/supabase_${finalAttrs.version}_linux_amd64.tar.gz";
-    hash = "sha256-veJsdLNoqPVk6TH9IJTBVJQF7WLgR+QiOOuOOKn6hpw=";
+    hash = "sha256-y7pqOZYP87TKjIBSwK5B3RUNFfD6UP4dhuKeLpaJAyc=";
   };
 
   sourceRoot = ".";
