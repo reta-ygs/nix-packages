@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+PACKAGE=${1:-"$ROOT/nix/pkgs/codex.nix"}
+VERSION_PATTERN='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+systems=(x86_64-linux aarch64-linux)
+targets=(x86_64-unknown-linux-musl aarch64-unknown-linux-musl)
+
+fail() {
+  printf '%s\n' "$*" >&2
+  exit 1
+}
+
+current=$(sed -nE 's/^  version = "([^"]+)";$/\1/p' "$PACKAGE")
+[[ $current =~ $VERSION_PATTERN ]] || fail "unexpected current version: $current"
+for system in "${systems[@]}"; do
+  hash=$(sed -nE "s/^    $system = \"([^\"]+)\";$/\\1/p" "$PACKAGE")
+  [[ $hash =~ ^sha256-[A-Za-z0-9+/]{43}=$ ]] || fail "missing or invalid package hash: $system"
+done
+
+release=$(gh api repos/openai/codex/releases/latest)
+jq -e '.draft == false and .prerelease == false' <<<"$release" >/dev/null \
+  || fail 'latest release is not stable'
+tag=$(jq -er '.tag_name | select(type == "string")' <<<"$release") \
+  || fail 'invalid release tag'
+version=${tag#rust-v}
+[[ $tag == "rust-v$version" && $version =~ $VERSION_PATTERN ]] \
+  || fail "unexpected release tag: $tag"
+jq -e --arg tag "$tag" '.tag_name == $tag' <<<"$release" >/dev/null \
+  || fail 'invalid release tag whitespace'
+
+urls=()
+digests=()
+for target in "${targets[@]}"; do
+  asset="codex-package-$target.tar.gz"
+  url="https://github.com/openai/codex/releases/download/rust-v$version/$asset"
+  digest=$(jq -er --arg name "$asset" --arg url "$url" '
+    [.assets[] | select(.name == $name)]
+    | if length == 1 then .[0] else error("missing or duplicate asset: " + $name) end
+    | select(.browser_download_url == $url)
+    | .digest
+    | select(type == "string" and test("^sha256:[0-9a-f]{64}$"))
+  ' <<<"$release") || fail "invalid release asset: $asset"
+  urls+=("$url")
+  digests+=("${digest#sha256:}")
+done
+
+newest=$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -n 1)
+if [ "$current" = "$version" ] || [ "$newest" = "$current" ]; then
+  jq -nc --arg version "$current" '{update: false, version: $version}'
+  exit 0
+fi
+
+hashes=()
+for i in "${!targets[@]}"; do
+  expected=$(nix hash convert --hash-algo sha256 --to sri "${digests[$i]}")
+  actual=$(nix store prefetch-file --json --hash-type sha256 "${urls[$i]}" | jq -er '.hash | select(type == "string")')
+  [[ $actual =~ ^sha256-[A-Za-z0-9+/]{43}=$ ]] || fail "invalid downloaded hash: ${targets[$i]}"
+  [ "$actual" = "$expected" ] || fail "checksum mismatch: ${targets[$i]}"
+  hashes+=("$actual")
+done
+
+replacements=(-e "s|^  version = \"[^\"]+\";$|  version = \"$version\";|")
+for i in "${!systems[@]}"; do
+  replacements+=(-e "s|^    ${systems[$i]} = \"[^\"]+\";$|    ${systems[$i]} = \"${hashes[$i]}\";|")
+done
+tmp=$(mktemp "$PACKAGE.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+sed -E "${replacements[@]}" "$PACKAGE" >"$tmp"
+chmod 644 "$tmp"
+mv "$tmp" "$PACKAGE"
+jq -nc --arg version "$version" '{update: true, version: $version}'
