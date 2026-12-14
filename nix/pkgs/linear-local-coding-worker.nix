@@ -8,10 +8,10 @@
   versionCheckHook,
 }:
 let
-  version = "698.1-46020b74c29ab7f0d025ba953e92c94ab67032f4";
+  version = "729.1-22be80ea35af213551ba3754a66fc6b0ac48be86";
   hashes = {
-    x86_64-linux = "sha256-+jHj+JRgzBKooWswCgyNkGev26oV738Eh2zHdyPby9c=";
-    aarch64-linux = "sha256-t7y9LGCH/lwVsbPdwnz0+Y0DXh+xe6xymvAoUxZN/u0=";
+    x86_64-linux = "sha256-Yct4i1UsZ/Ir5u1sVSEa6jePlT5vqUiJ7F6Ty+LjTrE=";
+    aarch64-linux = "sha256-ZKYT5vHX8IaYgfnmZTrxlmhkrex1gHIMbu6yVLjvt6g=";
   };
   system = stdenvNoCC.hostPlatform.system;
   target =
