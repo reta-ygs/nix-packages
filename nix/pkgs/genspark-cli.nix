@@ -5,18 +5,18 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "genspark-cli";
-  version = "1.16.6";
+  version = "1.16.7";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@genspark/cli/-/cli-${finalAttrs.version}.tgz";
-    hash = "sha512-SzGMaOTT+9Mwc+WitSSoOw4XBjqYeNy2OayTNXaayMLUe+EmjwW/lr/uUoUQ0vDzfhjs9Vl176hhM7ma73T7yg==";
+    hash = "sha512-0gac52PcbR/e1fgrv2RgeN9LhgrEuXRfrV9CoZAiEzGVUFQYMWXx0WNXsTZACt2QwSuFG/07r/eC9jgPIMP6qQ==";
   };
 
   postPatch = ''
     cp ${./genspark-cli-package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-M/YfjWoxQkPf0bhEOCLeGPMdp20LzChpqBpsTRpgl10=";
+  npmDepsHash = "sha256-J4DFFQ3gpCSBV2H1El6fpjPs2FfiCJWPZC4i2h4iej0=";
   npmFlags = [ "--ignore-scripts" ];
   dontNpmBuild = true;
 
