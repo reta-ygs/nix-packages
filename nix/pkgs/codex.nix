@@ -5,10 +5,10 @@
   versionCheckHook,
 }:
 let
-  version = "0.177.4";
+  version = "0.178.0";
   hashes = {
-    x86_64-linux = "sha256-VyPFHHFTLtSxT4QqE3ixZi7IkxZGE/Y5qmGmvbEySOk=";
-    aarch64-linux = "sha256-cI+lU68AuwztNpW01GFReicnSqlbsNRDEGHnH5YsD5Q=";
+    x86_64-linux = "sha256-STYm1hi6SGyTItJz9HXSirVdRTAcSCfxSLcCo5N3qE0=";
+    aarch64-linux = "sha256-v/g5t6PpLnOzJY8+31xRjOLBTSVUFDDx50+Luy/K61w=";
   };
   system = stdenvNoCC.hostPlatform.system;
   target =
