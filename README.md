@@ -16,6 +16,7 @@ This repository publishes Nix definitions, not binaries.
 | `linear-local-coding-worker` | Linux x86_64 and aarch64 | Linear signed `prod` channel manifest |
 | `orca-server` | Linux x86_64 | Orca GitHub releases (`stablyai/orca`) |
 | `pi-coding-agent` | Linux x86_64/aarch64 and macOS aarch64 | npm `@earendil-works/pi-coding-agent` |
+| `sakana-code` | Linux x86_64 | Sakana AI stable CLI feed and archive checksum |
 | `supabase-cli` | Linux x86_64 | Supabase CLI GitHub releases |
 | `surrealdb` | Linux x86_64 and aarch64 | SurrealDB GitHub releases (`surrealdb/surrealdb`) |
 

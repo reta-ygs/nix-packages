@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+PACKAGE=${1:-"$ROOT/nix/pkgs/sakana-code.nix"}
+VERSION_PATTERN='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+
+fail() {
+  printf '%s\n' "$*" >&2
+  exit 1
+}
+
+current=$(sed -nE 's/^  version = "([^"]+)";$/\1/p' "$PACKAGE")
+current_hash=$(sed -nE 's/^    hash = "([^"]+)";$/\1/p' "$PACKAGE")
+[[ $current =~ $VERSION_PATTERN ]] || fail "unexpected current version: $current"
+[[ $current_hash =~ ^sha256-[A-Za-z0-9+/]{43}=$ ]] || fail 'missing or invalid package hash'
+
+base=https://dl.code.sakana.ai/cli
+version=$(curl -fsSL "$base/feeds/stable")
+[[ $version =~ $VERSION_PATTERN ]] || fail 'invalid stable release version'
+
+newest=$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -n 1)
+if [ "$newest" = "$current" ]; then
+  jq -nc --arg version "$current" '{update: false, version: $version}'
+  exit 0
+fi
+
+url="$base/v1/linux-x86_64/$version/sakana.tar.gz"
+digest=$(curl -fsSL "$url.sha256")
+[[ $digest =~ ^[0-9a-f]{64}$ ]] || fail 'invalid upstream SHA-256'
+expected=$(nix hash convert --hash-algo sha256 --to sri "$digest")
+actual=$(nix store prefetch-file --json "$url" | jq -er .hash)
+[ "$actual" = "$expected" ] || fail 'archive checksum mismatch'
+
+tmp=$(mktemp "$PACKAGE.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+sed -E \
+  -e "s|^  version = \"[^\"]+\";$|  version = \"$version\";|" \
+  -e "s|^    hash = \"[^\"]+\";$|    hash = \"$expected\";|" \
+  "$PACKAGE" >"$tmp"
+chmod 644 "$tmp"
+mv "$tmp" "$PACKAGE"
+jq -nc --arg version "$version" '{update: true, version: $version}'
