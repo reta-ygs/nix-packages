@@ -6,6 +6,7 @@ This repository publishes Nix definitions, not binaries.
 | Package | Systems | Upstream metadata |
 | --- | --- | --- |
 | `antigravity-cli` | Linux x86_64 | Google Antigravity updater manifest |
+| `aperture-cli` | Linux x86_64 | Tailscale Aperture CLI GitHub releases (`tailscale/aperture-cli`) |
 | `awscli2-macos` | macOS aarch64 | AWS CLI Git tags and Apple-signed AWS installer |
 | `codex` | Linux x86_64 and aarch64 | OpenAI Codex GitHub releases (`openai/codex`) |
 | `gencode` | Linux x86_64 | npm `@genspark/gencode-linux-x64-baseline` |
