@@ -48,6 +48,7 @@
           aperture-cli = pkgs.callPackage ./nix/pkgs/aperture-cli.nix { };
           gencode = pkgs.callPackage ./nix/pkgs/gencode.nix { };
           orca-server = pkgs.callPackage ./nix/pkgs/orca-server.nix { };
+          sakana-code = pkgs.callPackage ./nix/pkgs/sakana-code.nix { };
           supabase-cli = pkgs.callPackage ./nix/pkgs/supabase-cli.nix { };
         }
       );
