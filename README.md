@@ -16,6 +16,7 @@ This repository publishes Nix definitions, not binaries.
 | `orca-server` | Linux x86_64 | Orca GitHub releases (`stablyai/orca`) |
 | `pi-coding-agent` | Linux x86_64/aarch64 and macOS aarch64 | npm `@earendil-works/pi-coding-agent` |
 | `supabase-cli` | Linux x86_64 | Supabase CLI GitHub releases |
+| `surrealdb` | Linux x86_64 and aarch64 | SurrealDB GitHub releases (`surrealdb/surrealdb`) |
 
 ```sh
 nix run github:reta-ygs/nix-packages#herdr-core -- --version
