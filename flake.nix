@@ -25,6 +25,7 @@
                 "gencode"
                 "genteam-computer"
                 "linear-local-coding-worker"
+                "surrealdb"
               ];
           };
         in
@@ -40,6 +41,7 @@
           codex = pkgs.callPackage ./nix/pkgs/codex.nix { };
           herdr-core = pkgs.callPackage ./nix/pkgs/herdr-core.nix { };
           linear-local-coding-worker = pkgs.callPackage ./nix/pkgs/linear-local-coding-worker.nix { };
+          surrealdb = pkgs.callPackage ./nix/pkgs/surrealdb.nix { };
         }
         // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
           antigravity-cli = pkgs.callPackage ./nix/pkgs/antigravity-cli.nix { };
