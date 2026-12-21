@@ -8,18 +8,18 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "pi-coding-agent";
-  version = "1.10.0";
+  version = "1.11.0";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@earendil-works/pi-coding-agent/-/pi-coding-agent-${finalAttrs.version}.tgz";
-    hash = "sha512-9300XHCA+1ZeRH8QeDhA2JVKhDhRAtyUZ5/goIzDMy0dfmNH+K4/wtLZczrSy10KyULW3c2a6E8XLmHqr6rArg==";
+    hash = "sha512-fbrXgetaUwe5gn6rU4KUe5kzqZOzuupjmerbTNCa+0KPtkdJpVUkQEMC1WF93T1zT6qC+oOk961uUFKv24WbPA==";
   };
 
   postPatch = ''
     cp ${./pi-coding-agent-package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-meeEpMBmbi+p4iGXLadl5zzI6gIdxwhMiOZxHL65GfQ=";
+  npmDepsHash = "sha256-UNTC9EvclHZuMQ6pehqukeXWf1eCq2nfnHJPA/QVjdo=";
   npmFlags = [ "--ignore-scripts" ];
   dontNpmBuild = true;
 
