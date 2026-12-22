@@ -41,6 +41,7 @@
           codex = pkgs.callPackage ./nix/pkgs/codex.nix { };
           herdr-core = pkgs.callPackage ./nix/pkgs/herdr-core.nix { };
           linear-local-coding-worker = pkgs.callPackage ./nix/pkgs/linear-local-coding-worker.nix { };
+          pi-roam = pkgs.callPackage ./nix/pkgs/pi-roam.nix { };
           surrealdb = pkgs.callPackage ./nix/pkgs/surrealdb.nix { };
         }
         // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
