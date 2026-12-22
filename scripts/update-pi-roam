@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+manifest=${1:-"$root/nix/pkgs/pi-roam-manifest.json"}
+current=$(jq -er '.build | select(test("^[0-9]{12}$"))' "$manifest")
+tmp=$(mktemp "$manifest.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+curl -fsSL --retry 3 https://dl.earendil.com/pi-roam/stable/manifest.json >"$tmp"
+version=$(jq -ser '
+  def valid:
+    (.file | test("^[a-zA-Z0-9][a-zA-Z0-9._-]*\\.tar\\.gz$")) and
+    (.sha256 | test("^[0-9a-f]{64}$"));
+  select(length == 1) | .[0] |
+  select(.format == 2 and (.build | test("^[0-9]{12}$"))) |
+  select(.pieces["pi-roam"].file == "pi-roam-\(.build).tar.gz") |
+  select(.pieces.node["linux-x64"] and .pieces.node["linux-arm64"]) |
+  select(.pieces.piEnv["linux-x64"] and .pieces.piEnv["linux-arm64"]) |
+  select(all(.pieces["pi-roam"], .pieces.node[], .pieces.piEnv[]; valid)) |
+  .build
+' "$tmp")
+if [[ $version > $current ]]; then
+  chmod 644 "$tmp"
+  mv "$tmp" "$manifest"
+  jq -nc --arg version "$version" '{update:true, version:$version}'
+else
+  jq -nc --arg version "$current" '{update:false, version:$version}'
+fi
