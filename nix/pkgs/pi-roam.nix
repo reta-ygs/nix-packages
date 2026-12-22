@@ -44,7 +44,7 @@ stdenv.mkDerivation {
   installCheckPhase = ''
     runHook preInstallCheck
     export HOME=$(mktemp -d)
-    test "$("$out/node/bin/node" --version)" = "${manifest.node}"
+    test "$("$out/node/bin/node" --version)" = ${lib.escapeShellArg manifest.node}
     "$out/node/bin/esbuild" --version
     "$out/pi-env/pi-env-${platform}/pi-env" --version
     "$out/bin/pi-roam" paths --json > paths.json

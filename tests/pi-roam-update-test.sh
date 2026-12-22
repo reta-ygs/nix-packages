@@ -27,7 +27,7 @@ jq '.build = "200001010000" | .pieces["pi-roam"].file = "pi-roam-200001010000.ta
 update | jq -e '.update == false' >/dev/null
 cmp "$work/before" "$pin"
 
-for filter in '.format = 3' '.pieces.piEnv["linux-arm64"].sha256 = "invalid"' \
+for filter in 'del(.node)' '.node = null' '.node = "latest"' '.format = 3' '.pieces.piEnv["linux-arm64"].sha256 = "invalid"' \
   '.pieces.node["linux-x64"].file = "../invalid.tar.gz"' 'del(.pieces["pi-roam"])'; do
   jq "$filter" "$work/before" >"$feed"
   if update; then exit 1; fi

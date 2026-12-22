@@ -13,6 +13,7 @@ version=$(jq -ser '
     (.sha256 | test("^[0-9a-f]{64}$"));
   select(length == 1) | .[0] |
   select(.format == 2 and (.build | test("^[0-9]{12}$"))) |
+  select(.node | type == "string" and test("^v[0-9]+[.][0-9]+[.][0-9]+$")) |
   select(.pieces["pi-roam"].file == "pi-roam-\(.build).tar.gz") |
   select(.pieces.node["linux-x64"] and .pieces.node["linux-arm64"]) |
   select(.pieces.piEnv["linux-x64"] and .pieces.piEnv["linux-arm64"]) |
