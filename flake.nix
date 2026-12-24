@@ -22,6 +22,7 @@
               package:
               builtins.elem (nixpkgs.lib.getName package) [
                 "antigravity-cli"
+                "claude-code"
                 "gencode"
                 "genteam-computer"
                 "linear-local-coding-worker"
@@ -30,6 +31,7 @@
           };
         in
         {
+          claude-code = pkgs.callPackage ./nix/pkgs/claude-code.nix { };
           genspark-cli = pkgs.callPackage ./nix/pkgs/genspark-cli.nix { };
           genteam-computer = pkgs.callPackage ./nix/pkgs/genteam-computer.nix { };
           pi-coding-agent = pkgs.callPackage ./nix/pkgs/pi-coding-agent.nix { };
