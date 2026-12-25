@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+PACKAGE=${1:-"$ROOT/nix/pkgs/claude-code.nix"}
+BASE_URL='https://downloads.claude.ai/claude-code-releases'
+VERSION_PATTERN='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+platforms=(linux-x64 linux-arm64 darwin-arm64)
+
+fail() {
+  printf '%s\n' "$*" >&2
+  exit 1
+}
+
+current=$(sed -nE 's/^  version = "([^"]+)";$/\1/p' "$PACKAGE")
+[[ $current =~ $VERSION_PATTERN ]] || fail "unexpected current version: $current"
+for platform in "${platforms[@]}"; do
+  checksum=$(sed -nE "s/^    $platform = \"([^\"]+)\";$/\\1/p" "$PACKAGE")
+  [[ $checksum =~ ^[0-9a-f]{64}$ ]] || fail "missing or invalid package checksum: $platform"
+done
+
+version=$(curl -fsSL --retry 3 "$BASE_URL/latest")
+[[ $version =~ $VERSION_PATTERN ]] || fail "unexpected release version: $version"
+
+newest=$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -n 1)
+if [ "$current" = "$version" ] || [ "$newest" = "$current" ]; then
+  jq -nc --arg version "$current" '{update: false, version: $version}'
+  exit 0
+fi
+
+manifest=$(curl -fsSL --retry 3 "$BASE_URL/$version/manifest.zst.json")
+jq -e --arg version "$version" '.version == $version' <<<"$manifest" >/dev/null \
+  || fail 'manifest version mismatch'
+
+urls=()
+digests=()
+for platform in "${platforms[@]}"; do
+  digest=$(jq -er --arg platform "$platform" '
+    .platforms[$platform]
+    | select(.binary == "claude.zst")
+    | .checksum | select(type == "string" and length == 64 and test("^[0-9a-f]{64}$"))
+  ' <<<"$manifest") || fail "invalid release asset: $platform"
+  urls+=("$BASE_URL/$version/$platform/claude.zst")
+  digests+=("$digest")
+done
+
+for i in "${!platforms[@]}"; do
+  expected=$(nix hash convert --hash-algo sha256 --to sri "${digests[$i]}")
+  actual=$(nix store prefetch-file --json --hash-type sha256 "${urls[$i]}" | jq -er '.hash | select(type == "string")')
+  [[ $actual =~ ^sha256-[A-Za-z0-9+/]{43}=$ ]] || fail "invalid downloaded hash: ${platforms[$i]}"
+  [ "$actual" = "$expected" ] || fail "checksum mismatch: ${platforms[$i]}"
+done
+
+replacements=(-e "s|^  version = \"[^\"]+\";$|  version = \"$version\";|")
+for i in "${!platforms[@]}"; do
+  replacements+=(-e "s|^    ${platforms[$i]} = \"[^\"]+\";$|    ${platforms[$i]} = \"${digests[$i]}\";|")
+done
+tmp=$(mktemp "$PACKAGE.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+sed -E "${replacements[@]}" "$PACKAGE" >"$tmp"
+chmod 644 "$tmp"
+mv "$tmp" "$PACKAGE"
+jq -nc --arg version "$version" '{update: true, version: $version}'
