@@ -12,11 +12,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "orca-server";
-  version = "1.4.326";
+  version = "1.4.328";
 
   src = fetchurl {
     url = "https://github.com/stablyai/orca/releases/download/v${finalAttrs.version}/orca-server-linux-x64.tar.gz";
-    hash = "sha256-/jQn4IV42UcqtV+g1Bfw/P9wtgiZg5p27yZkRr+uNSk=";
+    hash = "sha256-ROacgpQarJP2zL8EJEJa8Jse0Y7d6yKimkG+jt+9FZo=";
   };
 
   nativeBuildInputs = [
